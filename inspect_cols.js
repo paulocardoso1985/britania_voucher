@@ -7,16 +7,17 @@ async function main() {
     const text = await res.text();
     const { data } = Papa.parse(text, { header: false, skipEmptyLines: true });
 
-    if (data.length > 1) {
-        console.log(`Total colunas na linha 0 (Header): ${data[0].length}`);
-        console.log(`Total colunas na linha 1 (Dado): ${data[1].length}`);
-        const max = Math.max(data[0].length, data[1].length);
-        console.log("--- TODOS OS INDICES ---");
-        for (let i = 0; i < max; i++) {
-            console.log(`[${i}] H: '${data[0][i] || ''}' | D: '${data[1][i] || ''}'`);
+    if (data.length > 0) {
+        const index_conn = 24;
+        console.log(`--- VALORES NA COLUNA [24] '${data[0][index_conn]}' ---`);
+        for (let i = 1; i < data.length; i++) {
+            const val = data[i][index_conn];
+            if (val && val.trim() !== '') {
+                if (data[i][0].includes('Sandro') || data[i][0].includes('BENOIT')) {
+                    console.log(`Linha ${i} [${data[i][0]}]: '${val}'`);
+                }
+            }
         }
-    } else {
-        console.log("Planilha vazia ou com apenas uma linha.");
     }
 }
 main();

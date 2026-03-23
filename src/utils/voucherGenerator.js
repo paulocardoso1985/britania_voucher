@@ -53,6 +53,7 @@ const AIRLINES = {
 
 const AIRPORTS = {
     'GRU': 'Guarulhos/SP',
+    'GIG': 'Rio de Janeiro/RJ',
     'FRA': 'Frankfurt/Alemanha',
     'MAD': 'Madrid/Espanha',
     'PMI': 'Palma de Mallorca/Espanha',
@@ -334,8 +335,23 @@ export async function generateInternationalVoucherBytes(passengerData, csvData =
         const destinoTrecho1 = flightRow[11] || '';
         const dataSaidaTrecho1 = flightRow[6] || '';
 
-        // Calcula a data de saída do Trecho 2:
-        // Usa a nova coluna Data Voo Conexão [13], fallback para cálculo automático caso vazia
+        // --- Cálculo de Conexão Longa Ida (> 24h) ---
+        let dataChegadaTrecho1 = dataSaidaTrecho1;
+        if (hrSaidaTrecho1 && hrChegadaTrecho1 && parseToMinutes(hrChegadaTrecho1) < parseToMinutes(hrSaidaTrecho1)) {
+            dataChegadaTrecho1 = addOneDay(dataSaidaTrecho1);
+        }
+
+        let tempoConexaoIdaFinal = tempoConexaoIda;
+
+        // Se a planilha deu tempo em formato 71:45:00, converte para 71h45
+        if (tempoConexaoIdaFinal && tempoConexaoIdaFinal.includes(':')) {
+            const parts = tempoConexaoIdaFinal.split(':');
+            if (parts.length >= 2) {
+                tempoConexaoIdaFinal = `${parts[0].padStart(2, '0')}h${parts[1].padStart(2, '0')}`;
+            }
+        }
+
+        // --- Variáveis do Trecho 2 da Ida ---
         let dataSaidaTrecho2 = flightRow[13] || dataSaidaTrecho1;
         if (!flightRow[13] && hrChegadaTrecho1 && hrSaidaTrecho1) {
             if (parseToMinutes(hrChegadaTrecho1) < parseToMinutes(hrSaidaTrecho1)) {
@@ -347,7 +363,6 @@ export async function generateInternationalVoucherBytes(passengerData, csvData =
         const hrChegadaTrecho2 = flightRow[16] || '';
         const destinoTrecho2 = flightRow[17] || '';
 
-        // Duração calculada automaticamente
         const duracao1 = calcDuration(hrSaidaTrecho1, hrChegadaTrecho1);
         const duracao2 = calcDuration(hrSaidaTrecho2, hrChegadaTrecho2);
 
@@ -370,7 +385,7 @@ export async function generateInternationalVoucherBytes(passengerData, csvData =
 
         // 2. VERIFICA SE TEM CONEXÃO E RENDERIZA O TRECHO 2 DA IDA
         if (temConexao) {
-            const connStr = tempoConexaoIda ? `Tempo de Conexão: ${tempoConexaoIda}` : 'Conexão';
+            const connStr = tempoConexaoIdaFinal ? `Tempo de Conexão: ${tempoConexaoIdaFinal}` : 'Conexão';
             drawText(connStr, connX, height - baseConnY, 10, helveticaBold);
 
             await renderFlightBlock(
@@ -419,7 +434,17 @@ export async function generateInternationalVoucherBytes(passengerData, csvData =
         const duracaoVolta1 = calcDuration(hrSaidaVolta1, hrChegadaVolta1);
         const duracaoVolta2 = calcDuration(hrSaidaVolta2, hrChegadaVolta2);
 
-        const tempoConexaoVolta = flightRow[24] || '';
+        // --- Recálculo de Conexão Longa (> 24h) ---
+        let tempoConexaoVolta = flightRow[24] || '';
+
+        // Se a planilha retornou tempo em formato 71:45:00, converte para 71h45
+        if (tempoConexaoVolta.includes(':')) {
+            const parts = tempoConexaoVolta.split(':');
+            if (parts.length >= 2) {
+                tempoConexaoVolta = `${parts[0].padStart(2, '0')}h${parts[1].padStart(2, '0')}`;
+            }
+        }
+
         const temConexaoVolta = destinoVolta1 && destinoVolta1.trim() !== '';
         const logoOffsetVolta = temConexaoVolta ? idOffset / 2 : 0;
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Users, CheckCircle, MessageSquare, MapPin, X, ChevronRight, Compass, Mountain, Coffee, AlertTriangle, Anchor } from 'lucide-react';
+import gruposCores from '../data/grupos_cores.json';
 
 const StatCard = ({ title, value, icon: Icon, color, onClick, isActive, subtext, details }) => (
     <div
@@ -43,7 +44,7 @@ const StatCard = ({ title, value, icon: Icon, color, onClick, isActive, subtext,
     </div>
 );
 
-export default function Overview({ summary, locations, typeFilter, onTypeFilterChange, tourFilter, onTourFilterChange, allergyFilter, onAllergyFilterChange, onCitySelect }) {
+export default function Overview({ summary, locations, typeFilter, onTypeFilterChange, tourFilter, onTourFilterChange, allergyFilter, onAllergyFilterChange, onCitySelect, colorFilter, onColorFilterChange }) {
     const [showCities, setShowCities] = useState(false);
     const [showAllergies, setShowAllergies] = useState(false);
 
@@ -94,6 +95,41 @@ export default function Overview({ summary, locations, typeFilter, onTypeFilterC
                     isActive={allergyFilter !== 'all'}
                     subtext="Ver Detalhes"
                 />
+            </div>
+
+            <div className="mt-8 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h4 className="font-bold text-slate-800 text-sm">Filtrar por Grupo / Cor</h4>
+                    <p className="text-xs text-slate-400">Selecione uma cor para filtrar participantes no dashboard</p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                        onClick={() => onColorFilterChange('all')}
+                        className={`px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border ${colorFilter === 'all' ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}
+                    >
+                        TODOS
+                    </button>
+                    {['AZUL', 'ROSA', 'LARANJA', 'AMARELO', 'VERDE', 'VIOLETA'].map(color => {
+                        const bgColors = {
+                            AZUL: 'bg-blue-600 border-blue-700 text-white',
+                            ROSA: 'bg-pink-500 border-pink-600 text-white',
+                            LARANJA: 'bg-[#f37021] border-orange-600 text-white',
+                            AMARELO: 'bg-yellow-400 border-yellow-500 text-slate-800',
+                            VERDE: 'bg-emerald-600 border-emerald-700 text-white',
+                            VIOLETA: 'bg-purple-600 border-purple-700 text-white'
+                        };
+                        const isActive = colorFilter === color;
+                        return (
+                            <button
+                                key={color}
+                                onClick={() => onColorFilterChange(isActive ? 'all' : color)}
+                                className={`px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border ${isActive ? `${bgColors[color]} shadow-md scale-105` : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:shadow-sm'}`}
+                            >
+                                {color}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-6">

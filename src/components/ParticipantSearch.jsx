@@ -3,7 +3,9 @@ import { Search, Info, Plane, CreditCard, ShieldAlert, Phone, X, Mail, Smartphon
 import ParticipantsMap from './ParticipantsMap';
 import { generateInternationalVoucher } from '../utils/voucherGenerator';
 
-export default function ParticipantSearch({ participants, selectedCity, typeFilter, tourFilter, allergyFilter, onCityClear, onTypeClear, onTourClear, onAllergyClear }) {
+import gruposCores from '../data/grupos_cores.json';
+
+export default function ParticipantSearch({ participants, selectedCity, typeFilter, tourFilter, allergyFilter, colorFilter, onCityClear, onTypeClear, onTourClear, onAllergyClear, onColorClear }) {
     const [query, setQuery] = useState('');
     const [selected, setSelected] = useState(null);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -37,7 +39,18 @@ export default function ParticipantSearch({ participants, selectedCity, typeFilt
             (pTour === fTour || (fTour === 'Pendente' && (!pTour || pTour === 'Pendente'))) : true;
 
         const matchesAllergy = allergyFilter !== 'all' ? (p.allergies && p.allergies.includes(allergyFilter)) : true;
-        return matchesQuery && matchesCity && matchesType && matchesTour && matchesAllergy;
+
+        // Filtro de Cor (Cruzamento pelo Nome)
+        const normalize = (n) => n ? n.toLowerCase().trim().replace(/\s+/g, ' ') : '';
+        const normName = normalize(p.name);
+        const findColor = () => {
+            const found = Object.keys(gruposCores).find(k => normalize(k) === normName);
+            return found ? gruposCores[found] : 'all';
+        };
+        const pColor = findColor();
+        const matchesColor = colorFilter && colorFilter !== 'all' ? pColor === colorFilter : true;
+
+        return matchesQuery && matchesCity && matchesType && matchesTour && matchesAllergy && matchesColor;
     }) || [];
 
     return (
@@ -74,6 +87,14 @@ export default function ParticipantSearch({ participants, selectedCity, typeFilt
                             <div className="flex items-center gap-2 bg-orange-50 text-orange-700 px-3 py-1.5 rounded-full text-xs font-bold border border-orange-100">
                                 Restrição: {allergyFilter}
                                 <button onClick={onAllergyClear} className="hover:bg-orange-200 rounded-full p-0.5 transition-colors">
+                                    <X className="w-3 h-3" />
+                                </button>
+                            </div>
+                        )}
+                        {colorFilter && colorFilter !== 'all' && (
+                            <div className="flex items-center gap-2 bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200">
+                                Grupo: {colorFilter}
+                                <button onClick={onColorClear} className="hover:bg-slate-200 rounded-full p-0.5 transition-colors">
                                     <X className="w-3 h-3" />
                                 </button>
                             </div>

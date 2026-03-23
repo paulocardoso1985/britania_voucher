@@ -12,6 +12,8 @@ import JSZip from 'jszip';
 import Papa from 'papaparse';
 import { generateInternationalVoucherBytes } from './utils/voucherGenerator';
 
+import gruposCores from './data/grupos_cores.json';
+
 function App() {
   const [data, setData] = useState(null);
   const [managementData, setManagementData] = useState(null);
@@ -21,6 +23,7 @@ function App() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [tourFilter, setTourFilter] = useState('all');
   const [allergyFilter, setAllergyFilter] = useState('all');
+  const [colorFilter, setColorFilter] = useState('all');
 
   // Estados Geração em Massa
   const [isGeneratingMass, setIsGeneratingMass] = useState(false);
@@ -194,6 +197,8 @@ function App() {
               allergyFilter={allergyFilter}
               onAllergyFilterChange={setAllergyFilter}
               onCitySelect={setSelectedCity}
+              colorFilter={colorFilter}
+              onColorFilterChange={setColorFilter}
             />
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -204,10 +209,12 @@ function App() {
                   typeFilter={typeFilter}
                   tourFilter={tourFilter}
                   allergyFilter={allergyFilter}
+                  colorFilter={colorFilter}
                   onCityClear={() => setSelectedCity(null)}
                   onTypeClear={() => setTypeFilter('all')}
                   onTourClear={() => setTourFilter('all')}
                   onAllergyClear={() => setAllergyFilter('all')}
+                  onColorClear={() => setColorFilter('all')}
                 />
               </div>
               <div className="xl:col-span-1">
